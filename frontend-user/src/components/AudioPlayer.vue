@@ -451,6 +451,21 @@ const removeFile = async () => {
   ElMessage.info({ message: '已移除音频', offset: 60 })
 }
 
+const adjustVolume = (delta) => {
+  const newValue = Math.max(0, Math.min(100, volumeValue.value + delta))
+  volumeValue.value = newValue
+  if (audioElement.value) {
+    audioElement.value.volume = newValue / 100
+    audioStore.setVolume(newValue / 100)
+    isMuted.value = newValue === 0
+  }
+}
+
+defineExpose({
+  togglePlay,
+  adjustVolume
+})
+
 onMounted(() => {})
 onUnmounted(async () => { await cleanupResources() })
 </script>
