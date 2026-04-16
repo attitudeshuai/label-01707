@@ -202,6 +202,27 @@ watch(() => audioStore.progress, (val) => {
   if (!isNaN(val) && !isDraggingProgress.value) progressValue.value = val
 })
 
+// 监听播放状态变化，同步到音频元素
+watch(() => audioStore.isPlaying, (newVal) => {
+  if (!audioElement.value) return
+  if (newVal) {
+    audioElement.value.play().catch(e => {
+      logger.error('播放失败:', e)
+      audioStore.setPlaying(false)
+    })
+  } else {
+    audioElement.value.pause()
+  }
+})
+
+// 监听音量变化，同步到音频元素
+watch(() => audioStore.volume, (newVal) => {
+  if (!audioElement.value) return
+  volumeValue.value = newVal * 100
+  audioElement.value.volume = newVal
+  isMuted.value = newVal === 0
+})
+
 const formatTime = (seconds) => {
   if (!seconds || isNaN(seconds) || !isFinite(seconds)) return '0:00'
   const mins = Math.floor(seconds / 60)
