@@ -67,7 +67,7 @@
         <EffectSelector />
         
         <!-- 音频播放器 -->
-        <AudioPlayer @audio-ready="handleAudioReady" />
+        <AudioPlayer ref="audioPlayerRef" @audio-ready="handleAudioReady" />
       </div>
     </div>
 
@@ -89,6 +89,7 @@ import AudioPlayer from '@/components/AudioPlayer.vue'
 const audioStore = useAudioStore()
 const visualizerRef = ref(null)
 const isFullscreen = ref(false)
+const audioPlayerRef = ref(null)
 
 const handleAudioReady = (analyser) => {
   if (visualizerRef.value) {
@@ -110,12 +111,62 @@ const handleFullscreenChange = () => {
   isFullscreen.value = !!document.fullscreenElement
 }
 
+const togglePlay = () => {
+  if (audioPlayerRef.value) {
+    audioPlayerRef.value.togglePlay()
+  }
+}
+
+const adjustVolume = (delta) => {
+  if (audioPlayerRef.value) {
+    audioPlayerRef.value.adjustVolume(delta)
+  }
+}
+
+const selectEffectByIndex = (index) => {
+  const effects = audioStore.effects
+  if (index >= 0 && index < effects.length) {
+    audioStore.setEffect(effects[index].id)
+  }
+}
+
+const handleKeydown = (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+    return
+  }
+
+  switch (e.code) {
+    case 'Space':
+      e.preventDefault()
+      togglePlay()
+      break
+    case 'Digit1':
+    case 'Digit2':
+    case 'Digit3':
+    case 'Digit4':
+    case 'Digit5':
+      const index = parseInt(e.code.replace('Digit', '')) - 1
+      selectEffectByIndex(index)
+      break
+    case 'ArrowUp':
+      e.preventDefault()
+      adjustVolume(10)
+      break
+    case 'ArrowDown':
+      e.preventDefault()
+      adjustVolume(-10)
+      break
+  }
+}
+
 onMounted(() => {
   document.addEventListener('fullscreenchange', handleFullscreenChange)
+  document.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
