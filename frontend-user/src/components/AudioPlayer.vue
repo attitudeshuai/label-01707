@@ -451,6 +451,13 @@ const removeFile = async () => {
   ElMessage.info({ message: '已移除音频', offset: 60 })
 }
 
+defineExpose({
+  togglePlay,
+  setVolume: (vol) => {
+    handleVolumeInput({ target: { value: vol } })
+  }
+})
+
 onMounted(() => {})
 onUnmounted(async () => { await cleanupResources() })
 </script>
