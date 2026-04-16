@@ -67,7 +67,7 @@
         <EffectSelector />
         
         <!-- 音频播放器 -->
-        <AudioPlayer @audio-ready="handleAudioReady" />
+        <AudioPlayer ref="audioPlayerRef" @audio-ready="handleAudioReady" />
       </div>
     </div>
 
@@ -88,6 +88,7 @@ import AudioPlayer from '@/components/AudioPlayer.vue'
 
 const audioStore = useAudioStore()
 const visualizerRef = ref(null)
+const audioPlayerRef = ref(null)
 const isFullscreen = ref(false)
 
 const handleAudioReady = (analyser) => {
@@ -110,12 +111,52 @@ const handleFullscreenChange = () => {
   isFullscreen.value = !!document.fullscreenElement
 }
 
+const handleKeyDown = (e) => {
+  if (!audioStore.fileName) return
+
+  const key = e.key
+  const target = e.target
+
+  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return
+
+  if (key === ' ') {
+    e.preventDefault()
+    audioPlayerRef.value?.togglePlay()
+    return
+  }
+
+  if (key >= '1' && key <= '5') {
+    const index = parseInt(key) - 1
+    if (audioStore.effects[index]) {
+      audioStore.setEffect(audioStore.effects[index].id)
+    }
+    return
+  }
+
+  if (key === 'ArrowUp' || key === 'ArrowDown') {
+    e.preventDefault()
+    const step = 5
+    let newVolume = audioStore.volume * 100
+    
+    if (key === 'ArrowUp') {
+      newVolume = Math.min(100, newVolume + step)
+    } else {
+      newVolume = Math.max(0, newVolume - step)
+    }
+    
+    audioPlayerRef.value?.setVolume(newVolume)
+    return
+  }
+}
+
 onMounted(() => {
   document.addEventListener('fullscreenchange', handleFullscreenChange)
+  document.addEventListener('keydown', handleKeyDown)
 })
 
 onUnmounted(() => {
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('keydown', handleKeyDown)
 })
 </script>
 
