@@ -110,12 +110,53 @@ const handleFullscreenChange = () => {
   isFullscreen.value = !!document.fullscreenElement
 }
 
+const handleKeydown = (e) => {
+  // 防止在输入框中触发快捷键
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+    return
+  }
+
+  // 空格：播放/暂停
+  if (e.code === 'Space') {
+    e.preventDefault()
+    audioStore.setPlaying(!audioStore.isPlaying)
+    return
+  }
+
+  // 数字键 1-5：切换效果
+  if (e.code >= 'Digit1' && e.code <= 'Digit5') {
+    const index = parseInt(e.code.replace('Digit', '')) - 1
+    if (index < audioStore.effects.length) {
+      audioStore.setEffect(audioStore.effects[index].id)
+    }
+    return
+  }
+
+  // 上箭头：音量+10%
+  if (e.code === 'ArrowUp') {
+    e.preventDefault()
+    const newVolume = Math.min(1, audioStore.volume + 0.1)
+    audioStore.setVolume(Math.round(newVolume * 100) / 100)
+    return
+  }
+
+  // 下箭头：音量-10%
+  if (e.code === 'ArrowDown') {
+    e.preventDefault()
+    const newVolume = Math.max(0, audioStore.volume - 0.1)
+    audioStore.setVolume(Math.round(newVolume * 100) / 100)
+    return
+  }
+}
+
 onMounted(() => {
   document.addEventListener('fullscreenchange', handleFullscreenChange)
+  document.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  document.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
